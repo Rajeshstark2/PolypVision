@@ -61,6 +61,7 @@ from src.inference.predictor import (
     PredictionResult,
     decode_image_bytes,
     decode_mask_bytes,
+    summarize_segmentation_finding,
 )
 from src.losses.pm_dice_loss import LOSS_DISPLAY_NAMES
 from src.reporting.pdf_report import generate_analysis_pdf
@@ -675,6 +676,9 @@ async def predict_image(
             "max_prob": round(pred.max_prob, 4),
             "prob_min": round(float(pred.prob_map.min()), 4),
             "processing_time_ms": round(pred.processing_time_ms, 1),
+            "finding": summarize_segmentation_finding(
+                pred.polyp_area_pct, pred.max_prob, pred.mean_polyp_prob
+            ),
             "has_ground_truth": pred.gt_mask is not None,
             "metrics": sanitized_metrics,
             "boundary_metrics": sanitized_boundary,
@@ -793,6 +797,23 @@ def remove_saved_analysis(analysis_id: str) -> Dict[str, Any]:
         raise HTTPException(status_code=404, detail="Saved analysis not found.")
     _RECENT_PREDICTIONS.pop(analysis_id, None)
     return {"deleted": True, "analysis_id": analysis_id}
+
+
+@app.get("/api/demo-samples/{kind}")
+def get_demo_sample(kind: str) -> FileResponse:
+    """Serve bundled demo colonoscopy images for Normal and Polyp Problem walkthroughs."""
+    mapping = {
+        "polyp": ("assets/demo_samples/polyp/cju7bgnvb1sf808717qa799ir.jpg", "image/jpeg"),
+        "polyp_mask": ("assets/demo_samples/polyp/cju7bgnvb1sf808717qa799ir_mask.png", "image/png"),
+        "normal": ("assets/demo_samples/normal/normal_cecum.jpg", "image/jpeg"),
+    }
+    if kind not in mapping:
+        raise HTTPException(status_code=400, detail="Unsupported demo sample kind.")
+    rel_path, media_type = mapping[kind]
+    file_path = resolve_path(rel_path)
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail=f"Demo sample missing: {rel_path}")
+    return FileResponse(file_path, media_type=media_type, filename=file_path.name)
 
 
 # -----------------------------------------------------------------------------

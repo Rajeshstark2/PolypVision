@@ -241,3 +241,40 @@ class PolypPredictor:
             device=self.device.type,
             mc_samples=used_mc_samples,
         )
+
+
+def summarize_segmentation_finding(
+    polyp_area_pct: float,
+    max_prob: float,
+    mean_polyp_prob: float,
+) -> Dict[str, Any]:
+    """Summarize whether the model detected a concentrated polyp-like region.
+
+    Uses foreground area and probability concentration thresholds to distinguish
+    coherent segmented polyps from residual low-confidence background activation.
+    This is a prototype screening indicator only, not a clinical diagnosis.
+    """
+    polyp_detected = (
+        float(polyp_area_pct) >= 0.5
+        and float(max_prob) >= 0.75
+        and float(mean_polyp_prob) >= 0.60
+    )
+    if polyp_detected:
+        return {
+            "polyp_detected": True,
+            "status_label": "Polyp Region Detected",
+            "summary_text": (
+                f"Model segmented a concentrated polyp-like region covering {polyp_area_pct:.2f}% "
+                f"of the frame (peak probability {max_prob:.3f}, mean foreground probability {mean_polyp_prob:.3f}). "
+                "Prototype segmentation output only — not a medical diagnosis."
+            ),
+        }
+    return {
+        "polyp_detected": False,
+        "status_label": "Normal / No Clear Polyp Detected",
+        "summary_text": (
+            f"No concentrated high-confidence polyp region was detected above screening thresholds "
+            f"(residual area {polyp_area_pct:.2f}%, peak probability {max_prob:.3f}, mean {mean_polyp_prob:.3f}). "
+            "Model trained on Kvasir-SEG polyp frames; prototype output only — not a medical diagnosis."
+        ),
+    }

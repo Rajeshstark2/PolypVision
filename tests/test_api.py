@@ -88,9 +88,15 @@ def test_fastapi_endpoints_and_prediction_pdf_flow():
             p1 = r_pred_no_gt.json()
             assert p1["has_ground_truth"] is False
             assert p1["metrics"] is None
+            assert "finding" in p1 and "status_label" in p1["finding"]
             assert len(p1["images"]["mask_png_b64"]) > 100
             assert len(p1["images"]["heatmap_pure_png_b64"]) > 100
             assert len(p1["images"]["boundary_png_b64"]) > 100
+
+            for kind in ("normal", "polyp", "polyp_mask"):
+                r_demo = await client.get(f"/api/demo-samples/{kind}")
+                assert r_demo.status_code == 200
+                assert len(r_demo.content) > 500
 
             # 4. Predict WITH ground-truth mask -> metrics calculated
             gt_bytes = _make_png_bytes(is_mask=True)

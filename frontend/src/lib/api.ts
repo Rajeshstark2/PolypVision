@@ -50,6 +50,11 @@ export interface PredictionResponse {
   max_prob: number;
   prob_min: number;
   processing_time_ms: number;
+  finding?: {
+    polyp_detected: boolean;
+    status_label: string;
+    summary_text: string;
+  };
   has_ground_truth: boolean;
   metrics: SegmentationMetrics | null;
   images: {

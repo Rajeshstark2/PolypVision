@@ -91,13 +91,9 @@ export function ImageAnalysisPage({
     });
   };
 
-  const handleAnalyse = async () => {
+  const runPrediction = async (img: File, mask: File | null) => {
     if (!modelInfo?.model_ready || !modelInfo.checkpoint_path) {
       setError("Trained U-Net model is unavailable. Train the model in Model Management first.");
-      return;
-    }
-    if (!imageFile) {
-      setError("Upload a colonoscopy image (JPG, JPEG, or PNG) first.");
       return;
     }
 
@@ -105,9 +101,9 @@ export function ImageAnalysisPage({
     setError(null);
     try {
       const fd = new FormData();
-      fd.append("image", imageFile);
-      if (gtMaskFile) {
-        fd.append("gt_mask", gtMaskFile);
+      fd.append("image", img);
+      if (mask) {
+        fd.append("gt_mask", mask);
       }
       fd.append("checkpoint_path", modelInfo.checkpoint_path);
       fd.append("threshold", String(threshold));
@@ -120,6 +116,45 @@ export function ImageAnalysisPage({
     } catch (err) {
       setError(err instanceof Error ? err.message : "Analysis failed.");
     } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAnalyse = async () => {
+    if (!imageFile) {
+      setError("Upload a colonoscopy image (JPG, JPEG, or PNG) first.");
+      return;
+    }
+    await runPrediction(imageFile, gtMaskFile);
+  };
+
+  const handleLoadDemo = async (kind: "polyp" | "normal") => {
+    if (!modelInfo?.model_ready || !modelInfo.checkpoint_path) {
+      setError("Trained U-Net model is unavailable. Train the model in Model Management first.");
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const imgResp = await fetch(`/api/demo-samples/${kind}`);
+      if (!imgResp.ok) throw new Error("Failed to load demo colonoscopy image.");
+      const imgBlob = await imgResp.blob();
+      const imgFilename = kind === "polyp" ? "cju7bgnvb1sf808717qa799ir.jpg" : "normal_cecum.jpg";
+      const demoFile = new File([imgBlob], imgFilename, { type: imgBlob.type || "image/jpeg" });
+      handleSelectImage(demoFile);
+
+      let demoMask: File | null = null;
+      if (kind === "polyp") {
+        const mResp = await fetch("/api/demo-samples/polyp_mask");
+        if (mResp.ok) {
+          const mBlob = await mResp.blob();
+          demoMask = new File([mBlob], "cju7bgnvb1sf808717qa799ir_mask.png", { type: "image/png" });
+        }
+      }
+      setGtMaskFile(demoMask);
+      await runPrediction(demoFile, demoMask);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Demo load failed.");
       setLoading(false);
     }
   };
@@ -236,6 +271,32 @@ export function ImageAnalysisPage({
       {/* Upload & Controls */}
       <Card>
         <CardContent className="pt-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-[#F0F0F3]">
+            <span className="text-xs font-medium text-[#6E6E73]">
+              Quick Demo Samples (Guide Walkthrough)
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                disabled={loading || modelUnavailable}
+                onClick={() => handleLoadDemo("normal")}
+              >
+                Demo: Normal Colon
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                disabled={loading || modelUnavailable}
+                onClick={() => handleLoadDemo("polyp")}
+              >
+                Demo: Polyp Problem
+              </Button>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-end">
             <div className="lg:col-span-5 space-y-1.5">
               <label className="text-xs font-medium text-[#1D1D1F]">Colonoscopy Image</label>
@@ -410,6 +471,31 @@ export function ImageAnalysisPage({
               View in Image Library
             </button>
           </div>
+
+          {/* Normal vs Polyp Segmentation Finding Summary */}
+          {result.finding && (
+            <Card
+              className={
+                result.finding.polyp_detected
+                  ? "border-[#C7E0FA] bg-[#F5F9FF]"
+                  : "border-[#D8E5DA] bg-[#F7FBF8]"
+              }
+            >
+              <CardContent className="py-3.5 flex flex-wrap items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium uppercase tracking-wider text-[#6E6E73]">
+                      Segmentation Finding
+                    </span>
+                    <Badge variant={result.finding.polyp_detected ? "accent" : "success"}>
+                      {result.finding.status_label}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-[#424245]">{result.finding.summary_text}</p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <Card>
