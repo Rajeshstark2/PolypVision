@@ -1,0 +1,17 @@
+{
+  "valid": true,
+  "image_dir": "C:\\Users\\Rajesh k\\Documents\\final year projects\\harish project\\PolypVision\\data\\raw\\extracted\\Kvasir-SEG\\images",
+  "mask_dir": "C:\\Users\\Rajesh k\\Documents\\final year projects\\harish project\\PolypVision\\data\\raw\\extracted\\Kvasir-SEG\\masks",
+  "total_images": 1000,
+  "total_masks": 1000,
+  "valid_pairs": 1000,
+  "missing_masks_count": 0,
+  "missing_masks": [],
+  "orphan_masks_count": 0,
+  "orphan_masks": [],
+  "corrupted_files_count": 0,
+  "corrupted_files": [],
+  "empty_masks_count": 0,
+  "dataset_size_mb": 94.2,
+  "within_size_limit": true
+}

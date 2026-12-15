@@ -1,0 +1,22 @@
+{
+  "num_images": 150,
+  "dice_mean": 0.3754597980658518,
+  "dice_std": 0.22986000972660392,
+  "iou_mean": 0.25797679037530913,
+  "iou_std": 0.1921906016971151,
+  "precision_mean": 0.29426754395845917,
+  "precision_std": 0.2373759701677232,
+  "recall_mean": 0.7926375868553945,
+  "recall_std": 0.2641753028906133,
+  "sensitivity_mean": 0.7926375868553945,
+  "sensitivity_std": 0.2641753028906133,
+  "specificity_mean": 0.6616370813022686,
+  "specificity_std": 0.1531709641245374,
+  "hd95_mean": 254.59583532663856,
+  "hd95_std": 91.28066375627216,
+  "split": "test",
+  "threshold": 0.5,
+  "checkpoint_path": "C:\\Users\\Rajesh k\\Documents\\final year projects\\harish project\\PolypVision\\results\\experiments\\unet_pm_dice_v1\\best_model.pth",
+  "loss_function": "pm_dice",
+  "experiment_name": "unet_pm_dice_v1"
+}

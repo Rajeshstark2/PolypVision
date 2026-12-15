@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Frontend dependencies & production bundle
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Dataset archives and extracted images (auto-downloaded by scripts/prepare_dataset.py)
+data/raw/
+data/processed/
+data/external/
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Model checkpoints (large .pth weights are generated/trained locally via scripts/start_local.ps1)
+models/*.pth
+results/experiments/*/*.pth
+
+# Local runtime state & user-uploaded analyses
+results/polypvision.db
+results/saved_analyses/
+*.log
+.DS_Store
+Thumbs.db
