@@ -262,16 +262,16 @@ def summarize_segmentation_finding(
     if polyp_detected:
         return {
             "polyp_detected": True,
-            "status_label": "Polyp Region Detected",
+            "status_label": "Polyp Detected (Problem Region)",
             "summary_text": (
-                f"Model segmented a concentrated polyp-like region covering {polyp_area_pct:.2f}% "
+                f"Model segmented a concentrated polyp region covering {polyp_area_pct:.2f}% "
                 f"of the frame (peak probability {max_prob:.3f}, mean foreground probability {mean_polyp_prob:.3f}). "
                 "Prototype segmentation output only — not a medical diagnosis."
             ),
         }
     return {
         "polyp_detected": False,
-        "status_label": "Normal / No Clear Polyp Detected",
+        "status_label": "Normal (No Clear Polyp Detected)",
         "summary_text": (
             f"No concentrated high-confidence polyp region was detected above screening thresholds "
             f"(residual area {polyp_area_pct:.2f}%, peak probability {max_prob:.3f}, mean {mean_polyp_prob:.3f}). "
